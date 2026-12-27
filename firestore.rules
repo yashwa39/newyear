@@ -1,0 +1,83 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isAllowedFlowerType(flowerType) {
+      return flowerType in [
+        'moon_lily',
+        'ember_rose',
+        'sunbloom',
+        'sakura_sprite',
+        'starbell'
+      ];
+    }
+
+    function isValidWishFlower(data) {
+      return data.keys().hasAll([
+          'flowerType',
+          'wishText',
+          'authorName',
+          'x',
+          'z',
+          'visitorId',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'flowerType',
+          'wishText',
+          'authorName',
+          'x',
+          'z',
+          'visitorId',
+          'createdAt'
+        ])
+        && data.flowerType is string
+        && isAllowedFlowerType(data.flowerType)
+        && data.wishText is string
+        && data.wishText.size() >= 1
+        && data.wishText.size() <= 150
+        && data.authorName is string
+        && data.authorName.size() <= 32
+        && data.x is number
+        && data.x >= -20
+        && data.x <= 20
+        && data.z is number
+        && data.z >= -20
+        && data.z <= 20
+        && data.visitorId is string
+        && data.visitorId.size() >= 8
+        && data.visitorId.size() <= 64
+        && data.visitorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt == request.time;
+    }
+
+    // Publicly readable, append-only wish meadow collection
+    match /wishes/{wishId} {
+      allow get: if isValidId(wishId);
+      allow list: if request.query.limit != null
+        && request.query.limit <= 150
+        && resource.data.flowerType in [
+          'moon_lily',
+          'ember_rose',
+          'sunbloom',
+          'sakura_sprite',
+          'starbell'
+        ];
+      allow create: if isValidId(wishId) && isValidWishFlower(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

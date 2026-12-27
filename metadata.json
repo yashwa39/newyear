@@ -1,0 +1,6 @@
+{
+  "name": "Wishfield",
+  "description": "A 3D voxel-art twilight meadow where visitors guide a mage to plant glowing flowers and share New Year 2027 wishes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

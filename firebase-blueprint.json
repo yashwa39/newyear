@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "WishFlower": {
+      "title": "WishFlower",
+      "description": "A planted voxel flower and its attached New Year 2027 wish in Wishfield.",
+      "type": "object",
+      "properties": {
+        "flowerType": {
+          "type": "string",
+          "description": "Kind of voxel flower planted.",
+          "enum": ["moon_lily", "ember_rose", "sunbloom", "sakura_sprite", "starbell"]
+        },
+        "wishText": {
+          "type": "string",
+          "description": "Visitor's New Year 2027 wish text.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Optional visitor display name.",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "x": {
+          "type": "number",
+          "description": "World X coordinate on the meadow grid (-20 to 20)."
+        },
+        "z": {
+          "type": "number",
+          "description": "World Z coordinate on the meadow grid (-20 to 20)."
+        },
+        "visitorId": {
+          "type": "string",
+          "description": "Opaque client-generated visitor identifier used for submission limits.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the wish was planted."
+        }
+      },
+      "required": ["flowerType", "wishText", "authorName", "x", "z", "visitorId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/wishes/{wishId}": {
+      "schema": {
+        "$ref": "#/entities/WishFlower"
+      },
+      "description": "Publicly readable, append-only New Year 2027 wish flowers shared by all visitors."
+    }
+  }
+}
